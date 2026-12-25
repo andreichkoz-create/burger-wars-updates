@@ -1,0 +1,40 @@
+name: Import Frost Empire release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/frost-empire-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p frost-empire
+          curl --fail --silent --show-error --location --retry 3 'https://frost-empire-updates-andreich.opalimpala512.chatgpt.site/FrostEmpire_0.1.1.apk' -o frost-empire/FrostEmpire_0.1.1.apk
+          echo 'f927f7adfa8c53aca52da2d80eb994dcaa6404b395a5c99dbbd5f540ccb99adb  frost-empire/FrostEmpire_0.1.1.apk' | sha256sum --check
+          cat > frost-empire/manifest.json <<'EOF'
+          {
+            "version_code": 2,
+            "version_name": "0.1.1",
+            "url": "https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/frost-empire/FrostEmpire_0.1.1.apk",
+            "sha256": "f927f7adfa8c53aca52da2d80eb994dcaa6404b395a5c99dbbd5f540ccb99adb",
+            "size_bytes": 26002015
+          }
+          EOF
+      - name: Publish Frost Empire files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frost-empire/FrostEmpire_0.1.1.apk frost-empire/manifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish Frost Empire 0.1.1"
+          git push origin HEAD:main
