@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat upload/hexa-flow/_upload/part-00.bin upload/hexa-flow/_upload/part-01.bin > release/hexa-flow/HexaFlow_0.1.1.apk
+          cat upload/hexa-flow/_upload/part-*.bin > release/hexa-flow/HexaFlow_0.1.1.apk
           cd release
           echo "543c9cbf648bff1698d9f6c3de624cf1a87580a308af4ec5729a1348bc80ae3a  hexa-flow/HexaFlow_0.1.1.apk" | sha256sum --check
           python3 - <<'PY'
