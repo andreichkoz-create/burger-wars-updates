@@ -1,0 +1,43 @@
+name: Publish signed Hexa Flow 0.1.1
+on:
+  push:
+    branches:
+      - hexa-flow-upload-0-1-1
+    paths:
+      - 'hexa-flow/_upload/ready.txt'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hexa-flow-upload-0-1-1
+          sparse-checkout: hexa-flow/_upload
+          path: upload
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: hexa-flow
+          path: release
+      - name: Verify and publish the original signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat upload/hexa-flow/_upload/part-00.bin upload/hexa-flow/_upload/part-01.bin > release/hexa-flow/HexaFlow_0.1.1.apk
+          cd release
+          echo "543c9cbf648bff1698d9f6c3de624cf1a87580a308af4ec5729a1348bc80ae3a  hexa-flow/HexaFlow_0.1.1.apk" | sha256sum --check
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("hexa-flow/latest.json")
+          old=json.loads(p.read_text())
+          assert int(old["code"]) < 2, "A newer release already exists"
+          p.write_text(json.dumps({"code":2,"version":"0.1.1","apk_url":"https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.1.1.apk","sha256":"543c9cbf648bff1698d9f6c3de624cf1a87580a308af4ec5729a1348bc80ae3a","notes":"Improved rendering and smoothness."},indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hexa-flow/HexaFlow_0.1.1.apk hexa-flow/latest.json
+          git commit -m "Publish signed Hexa Flow 0.1.1"
+          git push origin HEAD:main
