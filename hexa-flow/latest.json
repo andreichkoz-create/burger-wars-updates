@@ -1,7 +1,7 @@
 {
-  "code": 5,
-  "version": "0.1.4",
-  "apk_url": "https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.1.4.apk",
-  "sha256": "9095336ed8ff521f18dd18347e44f5fd2c1f34e7cb5d85d6ef09a3d6a0d8600b",
-  "notes": "Native in-game self-updater with automatic verified download and Android PackageInstaller."
+  "code": 7,
+  "version": "0.3.0",
+  "apk_url": "https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.3.0.apk",
+  "sha256": "686d1ba1c02ad7e1e865981541bb2f672a9acb8e6dcbcf95d0b5b56c1ce9d91d",
+  "notes": "Unlimited connected color groups, 50 levels, five zones, crates, colored locks, chests, daily challenges and profile."
 }
