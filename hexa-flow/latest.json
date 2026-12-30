@@ -1,6 +1,7 @@
 {
-  "code": 1,
-  "version": "0.1.0",
-  "apk_url": "",
-  "notes": "Initial signed build distributed directly. Future APKs will be published here."
+  "code": 2,
+  "version": "0.1.1",
+  "apk_url": "https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.1.1.apk",
+  "sha256": "543c9cbf648bff1698d9f6c3de624cf1a87580a308af4ec5729a1348bc80ae3a",
+  "notes": "Improved rendering and smoothness."
 }
