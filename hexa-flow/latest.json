@@ -1,7 +1,7 @@
 {
-  "code": 2,
-  "version": "0.1.1",
-  "apk_url": "https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.1.1.apk",
-  "sha256": "543c9cbf648bff1698d9f6c3de624cf1a87580a308af4ec5729a1348bc80ae3a",
-  "notes": "Improved rendering and smoothness."
+  "code": 3,
+  "version": "0.1.2",
+  "apk_url": "https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.1.2.apk",
+  "sha256": "4027054d65062d55735ca9241e3680ca3092cdb3826d80844f477a86866ac8ca",
+  "notes": "Five campaign levels, color goals, combos, new cartoon visuals."
 }
