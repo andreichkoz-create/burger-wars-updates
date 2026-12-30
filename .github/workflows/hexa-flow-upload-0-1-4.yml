@@ -1,0 +1,43 @@
+name: Publish signed Hexa Flow 0.1.4
+on:
+  push:
+    branches:
+      - hexa-flow-upload-0-1-4
+    paths:
+      - 'hexa-flow/_upload/ready.txt'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hexa-flow-upload-0-1-4
+          sparse-checkout: hexa-flow/_upload
+          path: upload
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: hexa-flow
+          path: release
+      - name: Verify and publish the signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat upload/hexa-flow/_upload/part-*.bin > release/hexa-flow/HexaFlow_0.1.4.apk
+          cd release
+          echo "9095336ed8ff521f18dd18347e44f5fd2c1f34e7cb5d85d6ef09a3d6a0d8600b  hexa-flow/HexaFlow_0.1.4.apk" | sha256sum --check
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("hexa-flow/latest.json")
+          old=json.loads(p.read_text())
+          assert int(old["code"]) < 5, "A newer release already exists"
+          p.write_text(json.dumps({"code":5,"version":"0.1.4","apk_url":"https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.1.4.apk","sha256":"9095336ed8ff521f18dd18347e44f5fd2c1f34e7cb5d85d6ef09a3d6a0d8600b","notes":"Native in-game self-updater with automatic verified download and Android PackageInstaller."},indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hexa-flow/HexaFlow_0.1.4.apk hexa-flow/latest.json
+          git commit -m "Publish signed Hexa Flow 0.1.4"
+          git push origin HEAD:main
