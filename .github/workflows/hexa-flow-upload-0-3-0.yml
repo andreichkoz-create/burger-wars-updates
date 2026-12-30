@@ -1,0 +1,43 @@
+name: Publish signed Hexa Flow 0.3.0
+on:
+  push:
+    branches:
+      - hexa-flow-upload-0-3-0
+    paths:
+      - 'hexa-flow/_upload/ready.txt'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hexa-flow-upload-0-3-0
+          sparse-checkout: hexa-flow/_upload
+          path: upload
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: hexa-flow
+          path: release
+      - name: Verify and publish the signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat upload/hexa-flow/_upload/part-*.bin > release/hexa-flow/HexaFlow_0.3.0.apk
+          cd release
+          echo "686d1ba1c02ad7e1e865981541bb2f672a9acb8e6dcbcf95d0b5b56c1ce9d91d  hexa-flow/HexaFlow_0.3.0.apk" | sha256sum --check
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("hexa-flow/latest.json")
+          old=json.loads(p.read_text())
+          assert int(old["code"]) < 7, "A newer release already exists"
+          p.write_text(json.dumps({"code":7,"version":"0.3.0","apk_url":"https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.3.0.apk","sha256":"686d1ba1c02ad7e1e865981541bb2f672a9acb8e6dcbcf95d0b5b56c1ce9d91d","notes":"Unlimited connected color groups, 50 levels, five zones, crates, colored locks, chests, daily challenges and profile."},indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hexa-flow/HexaFlow_0.3.0.apk hexa-flow/latest.json
+          git commit -m "Publish signed Hexa Flow 0.3.0"
+          git push origin HEAD:main
