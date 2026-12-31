@@ -1,0 +1,43 @@
+name: Publish signed Hexa Flow 0.3.1
+on:
+  push:
+    branches:
+      - hexa-flow-upload-0-3-1
+    paths:
+      - 'hexa-flow/_upload/ready.txt'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hexa-flow-upload-0-3-1
+          sparse-checkout: hexa-flow/_upload
+          path: upload
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: hexa-flow
+          path: release
+      - name: Verify and publish the signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat upload/hexa-flow/_upload/part-*.bin > release/hexa-flow/HexaFlow_0.3.1.apk
+          cd release
+          echo "742666edca66d482846a09b3825f232f9bb85651fb9d9ac24808dcd5e7e4870c  hexa-flow/HexaFlow_0.3.1.apk" | sha256sum --check
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("hexa-flow/latest.json")
+          old=json.loads(p.read_text())
+          assert int(old["code"]) < 8, "A newer release already exists"
+          p.write_text(json.dumps({"code":8,"version":"0.3.1","apk_url":"https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.3.1.apk","sha256":"742666edca66d482846a09b3825f232f9bb85651fb9d9ac24808dcd5e7e4870c","notes":"Rebalanced 50 longer levels, compact goals and tray, larger adaptive board, direct 10-level navigation, legacy progress compatibility."},indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hexa-flow/HexaFlow_0.3.1.apk hexa-flow/latest.json
+          git commit -m "Publish signed Hexa Flow 0.3.1"
+          git push origin HEAD:main
