@@ -1,7 +1,7 @@
 {
-  "code": 8,
-  "version": "0.3.1",
-  "apk_url": "https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.3.1.apk",
-  "sha256": "742666edca66d482846a09b3825f232f9bb85651fb9d9ac24808dcd5e7e4870c",
-  "notes": "Rebalanced 50 longer levels, compact goals and tray, larger adaptive board, direct 10-level navigation, legacy progress compatibility."
+  "code": 9,
+  "version": "0.3.2",
+  "apk_url": "https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.3.2.apk",
+  "sha256": "7938c5b36c169c65d4532b843a1ef073fc6975c7307fa4a07ddbabbbce09bdd1",
+  "notes": "Original cartoon art and boosts, obstacle and merge effects, secure signed texture updates without an APK installer."
 }
