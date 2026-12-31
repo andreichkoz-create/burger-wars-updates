@@ -1,0 +1,43 @@
+name: Publish signed Hexa Flow 0.3.2
+on:
+  push:
+    branches:
+      - hexa-flow-upload-0-3-2
+    paths:
+      - 'hexa-flow/_upload/ready.txt'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hexa-flow-upload-0-3-2
+          sparse-checkout: hexa-flow/_upload
+          path: upload
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: hexa-flow
+          path: release
+      - name: Verify and publish the signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat upload/hexa-flow/_upload/part-*.bin > release/hexa-flow/HexaFlow_0.3.2.apk
+          cd release
+          echo "7938c5b36c169c65d4532b843a1ef073fc6975c7307fa4a07ddbabbbce09bdd1  hexa-flow/HexaFlow_0.3.2.apk" | sha256sum --check
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("hexa-flow/latest.json")
+          old=json.loads(p.read_text())
+          assert int(old["code"]) < 9, "A newer release already exists"
+          p.write_text(json.dumps({"code":9,"version":"0.3.2","apk_url":"https://raw.githubusercontent.com/andreichkoz-create/burger-wars-updates/main/hexa-flow/HexaFlow_0.3.2.apk","sha256":"7938c5b36c169c65d4532b843a1ef073fc6975c7307fa4a07ddbabbbce09bdd1","notes":"Original cartoon art and boosts, obstacle and merge effects, secure signed texture updates without an APK installer."},indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hexa-flow/HexaFlow_0.3.2.apk hexa-flow/latest.json
+          git commit -m "Publish signed Hexa Flow 0.3.2"
+          git push origin HEAD:main
